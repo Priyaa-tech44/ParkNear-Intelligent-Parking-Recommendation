@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ParkNear – When minutes matter, parking shouldn’t</title>
+<meta name="claude:search" content="A case-study page and working simulation for ParkNear, a hospital visitor parking marketplace that matches drivers with verified nearby driveways. Visitors try an emergency mode, availability prediction and capped pricing, then read the problems, solutions, limitations and research roadmap. Also known as a portfolio project, urban mobility prototype or master’s application showcase.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#f1f6f3;--card:#fff;--ink:#12281f;--mute:#576c62;--green:#08794e;--gs:#e3f3ec;--og:#fff;--amber:#f2b632;--as:#fff5d6;--red:#c8332b;--rs:#fdeaea;--blue:#1d5fa7;--line:#d6e3dc;--sh:0 10px 28px rgba(18,40,31,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1813;--card:#15251e;--ink:#e8f1ec;--mute:#95aba0;--green:#3db583;--gs:#173629;--og:#06150e;--amber:#f5c451;--as:#362c14;--red:#f0665e;--rs:#3a1918;--blue:#6aa8f2;--line:#273f34;--sh:0 10px 28px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--bg:#0c1813;--card:#15251e;--ink:#e8f1ec;--mute:#95aba0;--green:#3db583;--gs:#173629;--og:#06150e;--amber:#f5c451;--as:#362c14;--red:#f0665e;--rs:#3a1918;--blue:#6aa8f2;--line:#273f34;--sh:0 10px 28px rgba(0,0,0,.3)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:Sora,"Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:-.02em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:68px 0}
+.eyebrow{font:700 12px/1 Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+h2.t{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 14px;max-width:760px}
+.lead{color:var(--mute);max-width:700px;margin:0 0 30px;font-size:17px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--sh)}
+.box h3{margin:10px 0 6px;font-size:18px}.box p{margin:0;color:var(--mute);font-size:15px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--gs)}
+.ic.r{background:var(--rs)}.ic.a{background:var(--as)}
+/* hero */
+.hero{background:radial-gradient(ellipse at 80% 20%,#0f6b4a 0,transparent 55%),radial-gradient(ellipse at 10% 90%,#5a1a17 0,transparent 50%),#07130d;color:#eaf4ee;padding:0;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.top b{font:800 19px Sora,sans-serif;display:flex;gap:9px;align-items:center}
+.logo{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#3db583;color:#06150e}
+.top a{color:#b9d3c6;text-decoration:none;font-size:14px;margin-left:18px}
+.hgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:34px 0 72px}
+@media(max-width:820px){.hgrid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,6.4vw,66px);line-height:1.03;margin:0 0 18px;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#3db583,#f5c451);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#b9d3c6;font-size:18px;max-width:560px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:14px;background:#3db583;color:#06150e}
+.btn.o{background:transparent;color:#eaf4ee;border:1.5px solid #3b5a4c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:34px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stats div{border-top:2px solid #3db583;padding-top:8px}
+.stats b{display:block;font:800 26px Sora,sans-serif}.stats span{font-size:12.5px;color:#9fbcae}
+.rad{width:100%;max-width:420px;margin:0 auto;display:block}
+@keyframes pulse{0%{r:8;opacity:.7}100%{r:150;opacity:0}}
+@keyframes blink{50%{opacity:.25}}
+.p1{animation:pulse 3.6s ease-out infinite}.p2{animation:pulse 3.6s ease-out 1.2s infinite}.p3{animation:pulse 3.6s ease-out 2.4s infinite}
+.bl{animation:blink 1.4s infinite}
+@media(prefers-reduced-motion:reduce){.p1,.p2,.p3,.bl{animation:none}html{scroll-behavior:auto}}
+/* flow */
+.flow{display:flex;flex-direction:column;gap:0}
+.pair{display:grid;grid-template-columns:1fr 36px 1fr;align-items:stretch;gap:0;margin-bottom:14px}
+.pair .arr{display:grid;place-items:center;color:var(--green);font-size:22px;font-weight:800}
+@media(max-width:700px){.pair{grid-template-columns:1fr}.pair .arr{transform:rotate(90deg);height:26px}}
+.pair .box{padding:18px}.pair .p{border-left:4px solid var(--red)}.pair .s{border-left:4px solid var(--green)}
+.pair b{font-family:Sora,sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.pair .p b{color:var(--red)}.pair .s b{color:var(--green)}
+.pair p{margin:6px 0 0;font-size:15px;color:var(--ink)}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:34px;align-items:start}
+@media(max-width:940px){.demo{grid-template-columns:1fr}}
+.try{counter-reset:s;list-style:none;padding:0;margin:0}
+.try li{counter-increment:s;position:relative;padding:14px 14px 14px 56px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:15px}
+.try li:before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--og);display:grid;place-items:center;font:700 14px Sora,sans-serif}
+.try b{display:block;font-family:Sora,sans-serif;font-size:15px}
+/* phone */
+.phone{width:100%;max-width:460px;background:var(--bg);border:8px solid #101c16;border-radius:38px;padding:18px;box-shadow:0 30px 70px rgba(8,40,28,.28);font-size:15.5px;line-height:1.45}
+:root[data-theme="dark"] .phone,.phone{outline:1px solid var(--line)}
+.phone h1{font-size:24px;margin:0;display:flex;align-items:center;gap:9px}
+.phone h1 .logo{background:var(--green);color:var(--og)}
+.phone h2{font-size:18px;margin:0 0 6px}
+.mute{color:var(--mute)}.sm{font-size:13.5px}.xs{font-size:12px}.red{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mast{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:4px 9px;border:1px solid var(--amber);background:var(--as)}
+.trust{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.trust span{font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 9px}
+.phone button{font:inherit;cursor:pointer;border:0;border-radius:13px;padding:13px 15px;background:var(--green);color:var(--og);font-weight:700;width:100%;min-height:46px;transition:transform .1s}
+.phone button:active{transform:scale(.985)}
+button.ghost{background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--line)!important}
+button.sm{padding:8px 11px!important;font-size:13px;min-height:36px!important;border-radius:10px!important}
+button.sos{background:var(--red)!important;color:#fff!important;font-size:18px;padding:18px 16px!important;border-radius:16px!important;box-shadow:0 8px 20px rgba(200,51,43,.25)}
+button:focus-visible,select:focus-visible,input:focus-visible,.spot:focus-visible,.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.seg{display:flex;gap:7px;margin:8px 0}
+.seg button{background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;padding:9px!important;min-height:42px!important;font-size:14px}
+.seg button.on{border-color:var(--green)!important;background:var(--gs)!important}
+select{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+input[type=range]{width:100%}
+.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:4px 4px 0 0}
+.tag.g{color:var(--green);border-color:var(--green);background:var(--gs)}.tag.a{color:#12281f;background:var(--amber);border-color:var(--amber);font-weight:700}.tag.r{color:var(--red);border-color:var(--red);background:var(--rs)}
+.spot{cursor:pointer;transition:border-color .15s,transform .15s}.spot:hover{border-color:var(--green);transform:translateY(-1px)}
+.price{font-size:21px;font-weight:700;white-space:nowrap}
+.back{background:none!important;color:var(--mute)!important;width:auto!important;padding:4px 0!important;margin-bottom:6px;min-height:30px!important}
+.big{font-size:42px;font-weight:700}
+.note{border-left:4px solid var(--amber);padding:9px 11px;background:var(--card);border-radius:0 10px 10px 0;margin:10px 0}
+.err{border-left-color:var(--red);background:var(--rs)}
+label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.chk input{margin-top:4px}
+.radar{width:100%;height:170px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:8px 0;display:block}
+/* pros/cons */
+.pc{border-radius:20px;padding:24px;border:1px solid var(--line);background:var(--card)}
+.pc.pro{border-top:5px solid var(--green)}.pc.con{border-top:5px solid var(--amber)}
+.pc h3{margin:0 0 12px;font-size:20px}
+.pc ul{list-style:none;margin:0;padding:0}
+.pc li{padding:10px 0 10px 28px;position:relative;border-top:1px solid var(--line);font-size:15px}
+.pc li:first-child{border:0}
+.pc li:before{position:absolute;left:0;top:10px;font-weight:800}
+.pro li:before{content:"✓";color:var(--green)}.con li:before{content:"!";color:var(--amber);background:var(--as);width:18px;height:18px;border-radius:50%;text-align:center;font-size:12px;line-height:18px;top:12px}
+.pc li b{display:block}.pc li span{color:var(--mute)}
+code,.fm{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--gs);color:var(--green);padding:10px 12px;border-radius:10px;display:block;margin-top:10px;overflow-x:auto;white-space:nowrap}
+.road{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:r}
+.road .box{counter-increment:r}.road .box:before{content:"0" counter(r);font:800 30px Sora,sans-serif;color:var(--green);opacity:.55}
+.band{background:linear-gradient(135deg,#0b3a29,#07130d);color:#eaf4ee;border-radius:26px;padding:40px 30px}
+.band h2{margin:0 0 10px;font-size:clamp(24px,3.6vw,34px)}.band p{color:#b9d3c6;max-width:720px;margin:0 0 8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14.5px}
+th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+tr:last-child td{border:0}tr.me td{background:var(--gs);font-weight:700}
+td small{display:block;color:var(--mute);font-weight:400}
+.gap{border-left:4px solid var(--green)}.gap h3{font-size:17px}
+.disc{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding:26px 0 40px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+  <div class="top"><b><span class="logo">P</span>ParkNear</b><nav><a href="#problem">Problem</a><a href="#demo">Live demo</a><a href="#tradeoffs">Trade-offs</a><a href="#related">Related work</a><a href="#engine">Engine</a><a href="#next">Research</a></nav></div>
+  <div class="hgrid">
+    <div>
+      <div class="eyebrow" style="color:#f5c451">Urban mobility · Healthcare access · Marketplace design</div>
+      <h1>When minutes matter, <em>parking shouldn’t.</em></h1>
+      <p>ParkNear turns unused residential driveways near hospitals into verified, price-capped, instantly reservable parking, so families stop circling and ambulance lanes stay clear.</p>
+      <div class="cta"><a class="btn" href="#demo">Try the live simulation</a><a class="btn o" href="#problem">Read the case study</a></div>
+      <div class="stats">
+        <div><b>500 m</b><span>search radius around the gate</span></div>
+        <div><b>₹40</b><span>hard hourly price cap</span></div>
+        <div><b>15 min</b><span>auto-expiring hold</span></div>
+        <div><b>0</b><span>double-bookings (atomic check)</span></div>
+      </div>
+    </div>
+    <svg class="rad" viewBox="0 0 360 360" role="img" aria-label="Animated radar showing driveways around a hospital gate">
+      <g fill="none" stroke="#3db583"><circle cx="180" cy="180" r="8" class="p1"/><circle cx="180" cy="180" r="8" class="p2"/><circle cx="180" cy="180" r="8" class="p3"/></g>
+      <g fill="none" stroke="#2c5a46" stroke-dasharray="3 5"><circle cx="180" cy="180" r="60"/><circle cx="180" cy="180" r="110"/><circle cx="180" cy="180" r="160"/></g>
+      <g stroke="#2c5a46" stroke-dasharray="2 4"><line x1="180" y1="180" x2="236" y2="130"/><line x1="180" y1="180" x2="95" y2="238"/><line x1="180" y1="180" x2="270" y2="262"/><line x1="180" y1="180" x2="82" y2="96"/></g>
+      <g fill="#3db583"><circle cx="236" cy="130" r="9"/><circle cx="95" cy="238" r="6"/><circle cx="270" cy="262" r="6"/></g><circle cx="82" cy="96" r="6" fill="#f5c451" class="bl"/>
+      <g fill="#cfe5d9" font-size="11" font-family="Sora,sans-serif"><text x="248" y="126">#1 · 80 m</text><text x="104" y="254">#2 · 210 m</text><text x="228" y="282">#3 · 330 m</text><text x="92" y="92" fill="#f5c451">new host</text></g>
+      <rect x="160" y="160" width="40" height="40" rx="10" fill="#c8332b"/><path d="M180 168v24M168 180h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
+</header>
+
+<main>
+<section id="problem"><div class="wrap">
+  <div class="eyebrow">The real-world problem</div>
+  <h2 class="t">A hospital visit is the worst time to hunt for a parking spot.</h2>
+  <p class="lead">Hospital gates in dense Indian cities concentrate stressed visitors, informal vehicles and emergency traffic in a few hundred metres. Each failure compounds the next. ParkNear answers each one directly.</p>
+  <div class="flow">
+    <div class="pair"><div class="box p"><b>Problem</b><p>Visitors circle the block, burning critical minutes and adding to congestion at the gate.</p></div><div class="arr">→</div><div class="box s"><b>Solution</b><p>Ranked reservations within 500 m, with walking time and availability likelihood shown upfront.</p></div></div>
+    <div class="pair"><div class="box p"><b>Problem</b><p>Cars parked in or near ambulance lanes slow responders and create safety risk.</p></div><div class="arr">→</div><div class="box s"><b>Solution</b><p>Emergency mode weights gate proximity, warns against lane parking, and can pre-empt a bay with automatic refund.</p></div></div>
+    <div class="pair"><div class="box p"><b>Problem</b><p>Informal operators can overcharge desperate families. Surge pricing would make this worse.</p></div><div class="arr">→</div><div class="box s"><b>Solution</b><p>Congestion pricing is clamped to ₹20–₹40 per hour. Demand moves the price, never beyond the cap.</p></div></div>
+    <div class="pair"><div class="box p"><b>Problem</b><p>Nearby homes hold idle driveways while demand peaks at OPD and visiting hours.</p></div><div class="arr">→</div><div class="box s"><b>Solution</b><p>KYC-verified hosts earn on unused space. The platform keeps a 10% fee, so supply grows locally.</p></div></div>
+    <div class="pair"><div class="box p"><b>Problem</b><p>Reservation apps fail people who can’t stop to pay or register.</p></div><div class="arr">→</div><div class="box s"><b>Solution</b><p>No sign-up, 15-minute hold and pay-after-parking via UPI. Double-booking is blocked at the slot level.</p></div></div>
+  </div>
+</div></section>
+
+<section id="demo" style="background:var(--gs)"><div class="wrap">
+  <div class="eyebrow">Working prototype</div>
+  <h2 class="t">Don’t read about it. Drive it.</h2>
+  <p class="lead">Everything on the right is the real booking engine running in your browser: ranking, pricing, race conditions and session billing.</p>
+  <div class="demo">
+    <ol class="try">
+      <li><b>Slide the clock to 11:00</b>OPD rush. Demand rises, prices climb toward the ₹40 cap and availability confidence drops.</li>
+      <li><b>Tap “Emergency Parking Now”</b>Ranking shifts to 65% gate proximity. Look at the “likely free ±” interval and the “New host” flag: the system distrusts thin data.</li>
+      <li><b>Open a spot, reserve it, then press the race demo</b>A rival grabs the bay first, the double-booking is refused and you’re offered the next best spot.</li>
+      <li><b>Park, then trigger “Emergency Corridor Preemption”</b>The bay is cleared for responders and you’re refunded automatically.</li>
+      <li><b>Try a bike, then an SUV</b>Bay compatibility filters the list.</li>
+    </ol>
+    <main class="phone" id="app" aria-live="polite"></main>
+  </div>
+</div></section>
+
+<section id="tradeoffs"><div class="wrap">
+  <div class="eyebrow">Honest evaluation</div>
+  <h2 class="t">What it improves, and where it can fail.</h2>
+  <p class="lead">A good engineer states the limits before a reviewer has to. Each limitation below is also a research question.</p>
+  <div class="grid g2">
+    <div class="pc pro"><h3>Advantages</h3><ul>
+      <li><b>Less search time, less congestion</b><span>Drivers go straight to a reserved bay instead of circling.</span></li>
+      <li><b>Clearer emergency corridors</b><span>Proximity-first ranking and pre-emption protect responder access.</span></li>
+      <li><b>Fair by construction</b><span>A hard price cap prevents surge exploitation of people in distress.</span></li>
+      <li><b>Uncertainty is shown, not hidden</b><span>Confidence intervals and a conservative ranking score make new hosts earn trust.</span></li>
+      <li><b>Local income, no new asphalt</b><span>Uses existing space, with no construction or land acquisition.</span></li>
+      <li><b>Accessible by design</b><span>High-legibility type, no sign-up and pay-later flow.</span></li>
+    </ul></div>
+    <div class="pc con"><h3>Limitations</h3><ul>
+      <li><b>Simulated data</b><span>Demand curves and host history are synthetic. Nothing is validated against real hospital traffic yet.</span></li>
+      <li><b>Heuristic availability model</b><span>A time-of-day hazard function, not yet fitted with real arrival data or Bayesian updating.</span></li>
+      <li><b>Trust and liability</b><span>Vehicle damage, theft and host disputes need insurance and incident workflows.</span></li>
+      <li><b>Legal and housing rules</b><span>Society bylaws, local parking regulation and tax treatment vary by city.</span></li>
+      <li><b>Pre-emption is hard in practice</b><span>Real clearing needs a human or physical process and authority integration.</span></li>
+      <li><b>Digital divide</b><span>UPI and smartphones assume access. Voice or SMS fallbacks are untested.</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="related" style="background:var(--gs)"><div class="wrap">
+  <div class="eyebrow">Related work</div>
+  <h2 class="t">Parking apps exist. This specific problem is still open.</h2>
+  <p class="lead">Driveway marketplaces and Indian parking apps already prove that people book parking digitally. What I could not find in their public descriptions is logic designed for the hospital visit itself.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Platform</th><th>Supply model</th><th>Focus</th><th>Hospital-specific logic</th></tr></thead>
+    <tbody>
+      <tr><td>JustPark<small>UK</small></td><td>Private driveways plus car parks</td><td>General: commuters, events, EV charging</td><td>Not seen</td></tr>
+      <tr><td>Neighbor<small>US</small></td><td>Peer-to-peer driveways and carports, plus storage</td><td>General parking and storage</td><td>Not seen</td></tr>
+      <tr><td>SpotHero<small>US</small></td><td>Garage and lot operators</td><td>Downtown, airport and event parking</td><td>Not seen</td></tr>
+      <tr><td>Park+<small>India</small></td><td>Operator-run lots, malls, airports, offices</td><td>Pre-booking inside a wider car-owner app</td><td>Not seen</td></tr>
+      <tr><td>ParkNext<small>India</small></td><td>Peer-to-peer host listings, no commission</td><td>General community parking</td><td>Not seen</td></tr>
+      <tr class="me"><td>ParkNear<small>this prototype</small></td><td>Verified driveways within 500 m of a hospital gate</td><td>Hospital and clinic visits only</td><td>Emergency-weighted ranking, ₹40 cap, pre-emption</td></tr>
+    </tbody></table></div>
+  <p class="xs mute" style="margin-top:10px">“Not seen” means I found no such feature in public app-store pages and articles. I have not tested these apps, so treat it as a literature gap to verify, not a proven absence. Sources: <a href="https://www.justpark.com/resource-centre/best-parking-apps-in-the-uk-2026-compared-reviewed" rel="noopener" style="color:var(--green)">JustPark</a>, <a href="https://dev.mercdev.com/what-we-do/all-services/articles/p2p-parking-marketplace-development-2026/" rel="noopener" style="color:var(--green)">peer-to-peer build guide</a>, <a href="https://www.sharetribe.com/create/how-to-build-marketplace-for-parking-spaces/" rel="noopener" style="color:var(--green)">Sharetribe</a>, <a href="https://apps.apple.com/IN/app/id1244749178?mt=8" rel="noopener" style="color:var(--green)">Park+</a>, <a href="https://play.google.com/store/apps/details?id=com.parknext.app" rel="noopener" style="color:var(--green)">ParkNext</a>.</p>
+  <div class="grid g3" style="margin-top:26px">
+    <div class="box gap"><h3>1. Emergency as a first-class mode</h3><p>General apps rank by price or convenience. ParkNear changes its objective: 65% of the score is gate proximity, and the interface warns against stopping in ambulance lanes.</p></div>
+    <div class="box gap"><h3>2. Fairness as a hard constraint</h3><p>Dynamic pricing is common in marketplaces. Here it is clamped to ₹20–₹40 per hour, because the buyer is often in distress and has no real alternative.</p></div>
+    <div class="box gap"><h3>3. Honest uncertainty</h3><p>Availability is shown as a probability with a confidence interval, and thin-history hosts are penalised in the ranking, so a promise is never stronger than the evidence.</p></div>
+  </div>
+  <p class="lead" style="margin:24px 0 0"><b>Open question for research:</b> would these three choices measurably beat a general parking app for hospital visitors? That needs the pilot study described below.</p>
+</div></section>
+
+<section id="engine"><div class="wrap">
+  <div class="eyebrow">Under the hood</div>
+  <h2 class="t">Three small models carry the product.</h2>
+  <p class="lead">Each is simple enough to audit, which matters when the user is in a hospital car park.</p>
+  <div class="grid g3">
+    <div class="box"><div class="ic">🎯</div><h3>Multi-objective ranking</h3><p>Weighted score over walking distance, availability, host rating and price. Emergency mode shifts weight toward distance and certainty.</p><span class="fm">score = w₁·dist + w₂·(p − CI) + w₃·rating + w₄·price</span></div>
+    <div class="box"><div class="ic a">📈</div><h3>Availability with uncertainty</h3><p>Demand peaks near 10:30 and 17:30. Free probability decays with hazard rate and utilisation. Fewer observations widen the interval.</p><span class="fm">p = e^(−0.18·λ·(1+1.4u)/free) · CI ≈ 0.45/√(n+2)</span></div>
+    <div class="box"><div class="ic r">🛡️</div><h3>Capped congestion pricing</h3><p>Price follows demand and bay utilisation but is clamped between ₹20 and ₹40 per hour, so fairness is a hard constraint, not a hope.</p><span class="fm">rate = clamp(base·(1+0.55·max(0,λ−0.8)·(0.5+u)), 20, 40)</span></div>
+  </div>
+</div></section>
+
+<section id="next"><div class="wrap">
+  <div class="eyebrow">From prototype to research</div>
+  <h2 class="t">Where I want to take this next.</h2>
+  <p class="lead">Moving from a working demo to evidence requires data, rigorous methods and deployment partners.</p>
+  <div class="road">
+    <div class="box"><h3>Collect real arrivals</h3><p>Partner with one hospital to log gate arrivals and curb occupancy, replacing the synthetic demand curve.</p></div>
+    <div class="box"><h3>Learn the model</h3><p>Fit hierarchical Bayesian arrival models and compare against queueing-theory baselines.</p></div>
+    <div class="box"><h3>Test the mechanism</h3><p>Study price caps vs. free pricing for welfare, host supply and fairness using field pilots or agent-based simulation.</p></div>
+    <div class="box"><h3>Measure impact</h3><p>Track search time, lane obstructions and host income with a before/after pilot.</p></div>
+  </div>
+  <div class="band" style="margin-top:34px">
+    <div class="eyebrow" style="color:#f5c451">Why a master’s</div>
+    <h2>A product idea is the start. Rigour is the next step.</h2>
+    <p>I built ParkNear to explore how algorithms, pricing and public infrastructure can serve people at their most vulnerable. A master’s programme would give me the methods in optimisation, data science and urban systems to test these ideas properly and to deploy them responsibly.</p>
+  </div>
+</div></section>
+</main>
+
+<div class="wrap"><p class="disc"><b>Transparency note:</b> All hospitals, hosts, ratings and demand curves are synthetic and the numbers shown are prototype parameters, not measured results. No real payments or bookings occur.</p></div>
+
+<script>
+const M=60000,H=3600000,ORD={bike:0,car:1,suv:2};
+let T=Date.now(),DB;
+let S={screen:"home",h:0,veh:"car",emerg:false,hourOfDay:11,spot:null,slot:null,hrs:1,later:true,bid:null,err:null,msg:null};
+const uid=()=>Math.random().toString(36).slice(2,7);
+const hm=t=>new Date(t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false});
+const inr=p=>"₹"+(p/100).toFixed(p%100?2:0);
+const pad=n=>String(n).padStart(2,"0");
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/M));return pad(Math.floor(m/60))+":"+pad(m%60)};
+const rad=Math.PI/180;
+const hav=(a,b)=>{const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lng-a.lng)*rad/2)**2;return 2*6371000*Math.asin(Math.sqrt(x))};
+const off=(o,dx,dy)=>({lat:o.lat+dy/111320,lng:o.lng+dx/(111320*Math.cos(o.lat*rad))});
+const PLACES=[
+["City General Hospital","hospital",28.61,77.23,"Emergency gate",1.25,[["Mr. Sharma",65,55,"suv",2,4.85,142,"Wide gate, 1 min from emergency lane"],["Mrs. Khan",-110,105,"car",1,4.92,98,"Ground-floor driveway, wheelchair ramp"],["R. Verma",165,-160,"bike",3,4.55,64,"Covered courtyard for two-wheelers"],["Singh Residency",-270,-110,"car",5,4.35,210,"Society visitor bay, 24/7 guard"],["Mr. Gupta (New Host)",130,95,"car",1,4.6,4,"Newly onboarded driveway (limited history)"]]],
+["Sunrise Children’s Clinic","clinic",28.618,77.22,"Main OPD gate",.95,[["Mrs. Iyer",80,-40,"car",1,4.75,88,"Gate-side shaded driveway"],["A. Bose",-190,140,"bike",2,4.45,51,"Covered bike bay"],["Joshi Villa",250,190,"suv",2,4.65,73,"Large forecourt, easy turn-around"]]],
+["District Trauma & Civil Hospital","hospital",28.6,77.24,"Trauma North gate",1.35,[["Mr. Ali",-70,90,"car",2,4.82,115,"Directly opposite north pedestrian gate"],["Kaur Residence",180,60,"suv",1,4.58,39,"Wide driveway, clear signage"],["P. Nair",-230,-200,"bike",4,4.25,60,"Shaded two-wheeler stand"]]]];
+function seed(){
+  DB={places:[],gates:[],hosts:[],spots:[],spot_slots:[],bookings:[],payments:[]};
+  PLACES.forEach(([name,type,lat,lng,gn,ac,spots],pi)=>{
+    const pid="pl"+(pi+1);
+    DB.places.push({id:pid,name,type,lat,lng,acuityFactor:ac});
+    DB.gates.push({id:"g"+(pi+1),place_id:pid,name:gn,...off({lat,lng},18,-18)});
+    spots.forEach(([hn,dx,dy,mv,ns,rt,no,note],si)=>{
+      const sid="s"+(pi+1)+(si+1),hid="h"+sid;
+      DB.hosts.push({user_id:hid,name:hn,avg_rating:rt});
+      DB.spots.push({id:sid,host_id:hid,place_id:pid,dx,dy,...off({lat,lng},dx,dy),access_notes:note,status:"active",base_rate_paise:2000,n_obs:no});
+      for(let k=1;k<=ns;k++)DB.spot_slots.push({id:sid+"-"+k,spot_id:sid,label:"Bay "+k,max_vehicle:mv});
+    });
+  });
+  ["s11-1","s14-1","s14-2","s31-1"].forEach(sl=>rawBooking({slot:sl,driver:"u-ambient",s:T-25*M,hrs:2,rate:2000,mode:"upi_now",status:"active",pl:"pl1"}));
+}
+function rawBooking(o){
+  const b={id:"b-"+uid(),slot_id:o.slot,driver_id:o.driver,place_id:o.pl,period:[o.s,o.s+o.hrs*H],status:o.status||"reserved",rate_paise:o.rate,est_total_paise:o.rate*o.hrs,final_total_paise:null,hold_expires_at:o.s+15*M,arrived_at:o.status==="active"?o.s:null};
+  DB.bookings.push(b);
+  DB.payments.push({booking_id:b.id,mode:o.mode,status:o.mode==="upi_now"?"paid":"pay_later_due",amount_paise:b.est_total_paise,platform_fee_paise:0});
+  return b;
+}
+const slotBusy=(sl,s,e,ex)=>DB.bookings.some(b=>b.slot_id===sl&&b.id!==ex&&(b.status==="reserved"||b.status==="active")&&b.period[0]<e&&s<b.period[1]);
+const gate=()=>DB.gates[S.h],place=()=>DB.places[S.h];
+function demandIntensity(h,a){const m=Math.exp(-Math.pow((h-10.5)/2.2,2)),e=.85*Math.exp(-Math.pow((h-17.5)/2,2));return +((.35+1.15*Math.max(m,e))*a).toFixed(2)}
+function predictAvailability(sp,free,total){
+  const pl=DB.places.find(p=>p.id===sp.place_id),lambda=demandIntensity(S.hourOfDay,pl.acuityFactor),util=1-free/total;
+  const hz=(.18*lambda*(1+1.4*util))/Math.max(1,free),p=Math.max(.12,Math.min(.98,Math.exp(-hz)));
+  return{pFree:+p.toFixed(2),ciHalf:Math.min(.24,+(.45/Math.sqrt(sp.n_obs+2)).toFixed(2)),lambda,util,isColdStart:sp.n_obs<15};
+}
+function computeDynamicRate(sp,pred){
+  const raw=Math.round(sp.base_rate_paise*(1+.55*Math.max(0,pred.lambda-.8)*(.5+pred.util)));
+  return{finalPaise:Math.min(4000,Math.max(2000,raw)),wasClamped:raw>4000};
+}
+function rankedSpots(){
+  const g=gate(),W=S.emerg?[.65,.25,.1,0]:[.4,.3,.2,.1],out=[];
+  DB.spots.filter(sp=>sp.place_id===g.place_id).forEach(sp=>{
+    const d=hav(sp,g);if(d>500)return;
+    const all=DB.spot_slots.filter(l=>l.spot_id===sp.id),free=all.filter(l=>ORD[l.max_vehicle]>=ORD[S.veh]&&!slotBusy(l.id,T,T+H));
+    if(!free.length)return;
+    const host=DB.hosts.find(h=>h.user_id===sp.host_id),pred=predictAvailability(sp,free.length,all.length),pricing=computeDynamicRate(sp,pred);
+    const score=W[0]*Math.max(0,1-d/500)+W[1]*Math.max(.05,pred.pFree-pred.ciHalf)+W[2]*host.avg_rating/5+W[3]*(1-(pricing.finalPaise-2000)/2000);
+    out.push({sp,d,free:free.length,total:all.length,slot:free[0],host,pred,pricing,score});
+  });
+  return out.sort((a,b)=>b.score-a.score);
+}
+function createBooking(o){
+  if(o.rate<0||o.rate>4000)return{err:"RATE_CAP"};
+  if(slotBusy(o.slot,o.s,o.s+o.hrs*H))return{err:"SLOT_TAKEN"};
+  return{b:rawBooking({...o,status:"reserved"})};
+}
+function expireHolds(){let c=0;DB.bookings.forEach(b=>{if(b.status==="reserved"&&b.hold_expires_at<T){b.status="expired";c++}});return c}
+const curBooking=()=>DB.bookings.find(b=>b.id===S.bid),curPayment=b=>DB.payments.find(p=>p.booking_id===b.id);
+function go(s){S.screen=s;S.err=null;S.msg=null;render()}
+function renderRadar(spots){
+  const cx=180,cy=85,dots=spots.map((x,i)=>{
+    const px=Math.max(16,Math.min(344,cx+x.sp.dx*.23)),py=Math.max(16,Math.min(154,cy-x.sp.dy*.23)),c=i===0?"var(--green)":"var(--blue)";
+    return`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="var(--line)" stroke-dasharray="3,3"/><circle cx="${px}" cy="${py}" r="${i===0?7:5}" fill="${c}"/><text x="${px+8}" y="${py+4}" font-size="10" fill="var(--ink)" font-weight="${i===0?700:400}">#${i+1} ${Math.round(x.d)}m</text>`}).join("");
+  return`<svg class="radar" viewBox="0 0 360 170" aria-label="Map of spots around the gate"><circle cx="${cx}" cy="${cy}" r="46" fill="none" stroke="var(--line)" stroke-dasharray="2,2"/><circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="var(--line)" stroke-dasharray="2,2"/><text x="${cx+48}" y="${cy-4}" font-size="9" fill="var(--mute)">200m</text><text x="${cx+94}" y="${cy-4}" font-size="9" fill="var(--mute)">400m</text>${dots}<rect x="${cx-10}" y="${cy-10}" width="20" height="20" rx="5" fill="var(--red)"/><text x="${cx}" y="${cy+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">H</text></svg>`;
+}
+function renderHome(){
+  const lam=demandIntensity(S.hourOfDay,place().acuityFactor);
+  return`<div class="mast"><h1><span class="logo">P</span>ParkNear</h1><span class="pill">Live demo</span></div>
+  <p class="mute sm" style="margin:4px 0 8px">Verified driveways within 500m of hospital gates.</p>
+  <div class="trust"><span>No sign-up</span><span>₹20/hr base</span><span>₹40/hr cap</span></div>
+  <div class="card"><div class="xs mute" style="font-weight:700;text-transform:uppercase">Destination</div>
+  <select aria-label="Hospital" onchange="S.h=+this.value;render()">${DB.places.map((p,i)=>`<option value="${i}" ${i===S.h?"selected":""}>${p.name}</option>`).join("")}</select>
+  <div class="xs mute" style="font-weight:700;text-transform:uppercase;margin-top:12px">Vehicle</div>
+  <div class="seg">${["car","bike","suv"].map(v=>`<button class="${S.veh===v?"on":""}" onclick="S.veh='${v}';render()">${v==="bike"?"Bike / Scooter":v.toUpperCase()==="SUV"?"SUV":"Car"}</button>`).join("")}</div></div>
+  <button class="sos" onclick="S.emerg=true;go('list')">Emergency Parking Now</button>
+  <p class="xs mute" style="text-align:center;margin:6px 0 10px">Closest reliable driveways first. Pay after parking.</p>
+  <button class="ghost" onclick="S.emerg=false;go('list')">Browse & Compare All Spots</button>
+  <div class="card" style="margin-top:14px"><div class="row"><span class="xs mute" style="font-weight:700;text-transform:uppercase">Time of day</span><span class="tag">${pad(S.hourOfDay)}:00 · Demand ${lam}x</span></div>
+  <input type="range" aria-label="Hour of day" min="0" max="23" value="${S.hourOfDay}" oninput="S.hourOfDay=+this.value;render()" style="margin-top:8px">
+  <div class="xs mute" style="margin-top:4px">Slide to test OPD surges. Price never exceeds ₹40/hr.</div></div>`;
+}
+function renderList(){
+  const r=rankedSpots(),g=gate();
+  return`<button class="back" onclick="go('home')">← Back</button>
+  <h2>${S.emerg?"Closest to "+g.name:"Spots near "+place().name}</h2>
+  <p class="xs mute">${S.emerg?"Ranked by gate proximity and availability certainty. Never stop in an ambulance lane.":"Ranked by distance, availability, host rating and price."}</p>
+  ${renderRadar(r)}
+  ${r.map((x,i)=>`<div class="card spot" tabindex="0" role="button" onclick="S.spot='${x.sp.id}';S.slot='${x.slot.id}';go('detail')" onkeydown="if(event.key==='Enter')this.click()">
+    <div class="row"><b>${x.host.name}</b><span class="price">${inr(x.pricing.finalPaise)}<span class="xs mute">/hr</span></span></div>
+    <div class="row xs" style="margin:4px 0"><span>${Math.max(1,Math.round(x.d/80))} min walk (${Math.round(x.d)}m)</span><span>★ ${x.host.avg_rating}</span></div>
+    <div class="xs mute">${x.sp.access_notes}</div>
+    <div style="margin-top:6px">${i===0?`<span class="tag a">Best Match</span>`:""}<span class="tag g">${Math.round(x.pred.pFree*100)}% ±${Math.round(x.pred.ciHalf*100)}% likely free</span>${x.pred.isColdStart?`<span class="tag r">New host</span>`:""}${x.pricing.wasClamped?`<span class="tag">Capped @ ₹40</span>`:""}<span class="tag">${x.free}/${x.total} bays</span></div></div>`).join("")||`<div class="card">No compatible spots available right now.</div>`}`;
+}
+function renderDetail(){
+  const sp=DB.spots.find(x=>x.id===S.spot),sl=DB.spot_slots.find(x=>x.id===S.slot),host=DB.hosts.find(h=>h.user_id===sp.host_id);
+  const all=DB.spot_slots.filter(l=>l.spot_id===sp.id),fc=all.filter(l=>!slotBusy(l.id,T,T+H)).length;
+  const pred=predictAvailability(sp,Math.max(1,fc),all.length),pr=computeDynamicRate(sp,pred),d=Math.round(hav(sp,gate()));
+  let eh="";
+  if(S.err==="SLOT_TAKEN"){const alt=rankedSpots()[0];eh=`<div class="note err"><b class="red">Spot just taken</b><div class="xs" style="margin-top:3px">Another driver booked ${sl.label} moments ago. The double-booking was blocked automatically.</div>${alt?`<button class="sm" style="margin-top:8px" onclick="S.spot='${alt.sp.id}';S.slot='${alt.slot.id}';S.err=null;render()">Switch to ${alt.host.name} (${Math.round(alt.d)}m)</button>`:""}</div>`}
+  return`<button class="back" onclick="go('list')">← Back to spots</button><h2>${host.name}’s Driveway</h2>
+  <div class="card"><div class="row"><span><b>${Math.max(1,Math.round(d/80))} min walk</b> (${d}m)</span><span class="tag">${sl.label}</span></div>
+  <p class="xs mute" style="margin:6px 0">${sp.access_notes}</p><span class="tag g">${Math.round(pred.pFree*100)}% ±${Math.round(pred.ciHalf*100)}% likely free</span>${pr.wasClamped?`<span class="tag a">Price capped at ₹40/hr</span>`:""}</div>
+  <div class="card"><div class="row"><b>Duration</b><span class="row" style="gap:8px"><button class="ghost" aria-label="Fewer hours" style="width:38px;padding:6px" onclick="S.hrs=Math.max(1,S.hrs-1);render()">−</button><b>${S.hrs} hr</b><button class="ghost" aria-label="More hours" style="width:38px;padding:6px" onclick="S.hrs=Math.min(12,S.hrs+1);render()">+</button></span></div>
+  <div class="row" style="margin-top:10px"><span class="sm mute">${inr(pr.finalPaise)} × ${S.hrs} hr</span><span class="price">${inr(pr.finalPaise*S.hrs)}</span></div></div>
+  <label class="chk card"><input type="checkbox" ${S.later?"checked":""} onchange="S.later=this.checked;render()"><span><b>Pay after parking</b><br><span class="xs mute">Reserve now, settle via UPI when leaving.</span></span></label>
+  ${eh}<button onclick="bookSpot()">${S.later?"Reserve Spot (15-min Hold)":"Pay "+inr(pr.finalPaise*S.hrs)+" & Reserve"}</button>
+  <button class="ghost sm" style="margin-top:8px" onclick="createBooking({slot:S.slot,driver:'u-rival',s:T,hrs:1,rate:2000,mode:'upi_now',pl:place().id});render()">Demo: another driver grabs this bay first</button>`;
+}
+function bookSpot(){
+  const sp=DB.spots.find(x=>x.id===S.spot),all=DB.spot_slots.filter(l=>l.spot_id===sp.id),pr=computeDynamicRate(sp,predictAvailability(sp,1,all.length));
+  const res=createBooking({slot:S.slot,driver:"u-you",s:T,hrs:S.hrs,rate:pr.finalPaise,mode:S.later?"pay_after_parking":"upi_now",pl:place().id});
+  if(res.err){S.err=res.err;render();return}
+  S.bid=res.b.id;go("done");
+}
+function renderDone(){
+  const b=curBooking();if(!b)return renderHome();
+  const sl=DB.spot_slots.find(l=>l.id===b.slot_id),sp=DB.spots.find(x=>x.id===sl.spot_id),host=DB.hosts.find(h=>h.user_id===sp.host_id),py=curPayment(b),d=Math.round(hav(sp,gate()));
+  const T0={reserved:"Spot held for 15 minutes",active:"Active parking session",completed:"Parking complete",expired:"Hold expired",cancelled:"Booking cancelled",preempted:"Spot needed for ambulance access"};
+  let h=`<h2>${T0[b.status]}</h2><div class="card"><div class="row"><b>${host.name} · ${sl.label}</b><span class="tag g">${b.status}</span></div><div class="xs mute" style="margin-top:4px">${d}m from ${gate().name} · ${hm(b.period[0])}–${hm(b.period[1])} · ${inr(b.rate_paise)}/hr</div>`;
+  if(S.msg)h+=`<div class="note err xs">${S.msg}</div>`;
+  if(b.status==="reserved")h+=`<div class="sm" style="margin-top:8px">Held until <b>${hm(b.hold_expires_at)}</b>. Head to the driveway now.</div></div><button onclick="arrive()">I’ve parked (start timer)</button><div class="seg"><button class="ghost sm" onclick="T+=16*M;expireHolds();render()">Demo: skip 16m (no-show)</button><button class="ghost sm" onclick="setS('cancelled')">Cancel</button></div>`;
+  else if(b.status==="active")h+=`</div><div class="card" style="text-align:center"><div class="xs mute">Parked time (1s = 1m simulated)</div><div class="big" id="el">${dur(T-b.arrived_at)}</div><div class="xs mute" id="left">${T<b.period[1]?dur(b.period[1]-T)+" remaining":"Overtime — extend or exit"}</div></div><button onclick="complete()">End session & settle (${inr(b.est_total_paise)})</button><button class="ghost sm" style="margin-top:8px" onclick="extend()">Extend by 1 hour</button><button class="ghost sm" style="margin-top:8px" onclick="setS('preempted')">Demo: emergency corridor pre-emption</button>`;
+  else if(b.status==="completed")h+=`<div class="row" style="margin-top:10px"><span>Total paid</span><span class="price">${inr(b.final_total_paise)}</span></div><div class="xs mute">Host receives ${inr(b.final_total_paise-py.platform_fee_paise)} · Platform fee ${inr(py.platform_fee_paise)}</div></div><button onclick="S.bid=null;go('home')">Back to home</button>`;
+  else if(b.status==="preempted")h+=`<div class="sm" style="margin-top:8px">Cleared for emergency responders. Full refund (${inr(py.amount_paise)}) issued automatically.</div></div><button onclick="go('list')">Find next closest spot</button>`;
+  else h+=`<div class="sm" style="margin-top:8px">The bay was released for other visitors.</div></div><button onclick="go('list')">Find another spot</button>`;
+  return h;
+}
+function arrive(){const b=curBooking();b.status="active";b.arrived_at=T;render()}
+function setS(s){const b=curBooking();b.status=s;curPayment(b).status="refunded";render()}
+function extend(){const b=curBooking(),ne=b.period[1]+H;if(slotBusy(b.slot_id,b.period[1],ne,b.id))S.msg="Can’t extend: another driver booked the next hour.";else{b.period=[b.period[0],ne];b.est_total_paise+=b.rate_paise;S.msg=null}render()}
+function complete(){const b=curBooking(),py=curPayment(b);b.final_total_paise=Math.round(b.rate_paise*Math.max(1,Math.ceil((T-b.arrived_at)/(15*M)))/4);b.status="completed";py.amount_paise=b.final_total_paise;py.platform_fee_paise=Math.round(b.final_total_paise*.1);py.status="paid";render()}
+function render(){document.getElementById("app").innerHTML={home:renderHome,list:renderList,detail:renderDetail,done:renderDone}[S.screen]()}
+setInterval(()=>{
+  const b=curBooking();if(b&&b.status==="active")T+=M;
+  if(expireHolds()&&S.screen==="done"){render();return}
+  const el=document.getElementById("el");
+  if(el&&b){el.textContent=dur(T-b.arrived_at);document.getElementById("left").textContent=T<b.period[1]?dur(b.period[1]-T)+" remaining":"Overtime — extend or exit"}
+},1000);
+seed();render();
+</script>
+</body>
+</html>
